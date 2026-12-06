@@ -1,0 +1,19 @@
+# agbot by Arsakia Gems Team - creator GodMoor
+# agbot configuration
+server = 127.0.0.1
+port = 7777
+username = YourNick
+password = YourPassword
+class_id = 19
+
+# Active window, 24h clock in YOUR local time (see utc_offset_minutes)
+start_hour = 0
+end_hour = 10
+# Iran = 210 (UTC+3:30). UTC = 0. Example UTC+1 = 60
+utc_offset_minutes = 210
+
+# Max seconds between reconnect attempts (starts at 10s, doubles)
+max_backoff = 300
+
+# Live log is streamed on 127.0.0.1:<log_port> only (nothing saved to disk). 0 = off
+log_port = 7788

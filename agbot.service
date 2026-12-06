@@ -1,0 +1,22 @@
+[Unit]
+Description=agbot SA-MP client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=agbot
+ExecStart=/opt/agbot/agbot /etc/agbot/agbot.conf
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+MemoryMax=100M
+# nothing is written to the journal or to disk; watch live with: agbot --watch
+StandardOutput=null
+StandardError=null
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
