@@ -1,0 +1,40 @@
+name: build
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v1
+        with:
+          version: 0.13.0
+      - name: Build all targets
+        run: |
+          mkdir -p dist
+          b() {
+            zig c++ -target "$2" -Os -s -fno-exceptions -fno-rtti -o "dist/agbot-$1$3" agbot.cpp $4
+          }
+          b linux-x86_64   x86_64-linux-musl
+          b linux-x86      x86-linux-musl
+          b linux-aarch64  aarch64-linux-musl
+          b linux-armv7    arm-linux-musleabihf
+          b linux-riscv64  riscv64-linux-musl
+          b windows-x86_64 x86_64-windows-gnu .exe -lws2_32
+          b windows-x86    x86-windows-gnu .exe -lws2_32
+          b windows-arm64  aarch64-windows-gnu .exe -lws2_32
+          cp agbot.conf.example dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agbot-binaries
+          path: dist/*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/* --title "${{ github.ref_name }}" --notes "agbot ${{ github.ref_name }}"
